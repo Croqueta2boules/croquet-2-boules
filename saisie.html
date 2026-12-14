@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Croquet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f4f9fb;--ink:#12324a;--mute:#5b7487;--head:#b8dce8;--band:#e1f0f5;--card:#fff;--line:#c5dde6;--acc:#0f6b73;--accink:#fff;--diag:#d9e3e8;--ok:#0b6b3a;--ko:#a32020;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b24;--ink:#e3eff5;--mute:#93aebd;--head:#1d4357;--band:#15303f;--card:#112431;--line:#25495c;--acc:#6cc3c9;--accink:#08222a;--diag:#1b3342;--ok:#6fd49b;--ko:#ff8f8f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.4}
+main{max-width:860px;margin:0 auto;padding:20px 14px 40px}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:2rem;margin:0;font-weight:700}
+.sub{font-size:1.25rem;font-weight:600;margin:2px 0 0}
+h2{font-size:1.15rem;font-weight:600;text-align:center;margin:14px 0 10px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:16px 0 4px}
+.saisie{font-weight:600;text-decoration:none;background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:999px;border:2px solid var(--ink)}
+.nav{display:inline-flex;border:2px solid var(--acc);border-radius:999px;overflow:hidden}
+.nav button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--acc);padding:9px 20px;cursor:pointer}
+.nav button[aria-pressed="true"]{background:var(--acc);color:var(--accink)}
+.saisie:focus-visible,.nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{color:var(--mute);font-size:.9rem;margin:10px 2px 0}
+[hidden]{display:none!important}
+.lien{font:inherit;background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0}
+form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px}
+label{font-weight:600;display:grid;gap:6px}
+select,input{font:inherit;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{font:inherit;font-weight:700;min-height:50px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);cursor:pointer;padding:0 18px}
+.btn.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+#fin{border:2px solid var(--acc);border-radius:10px;padding:14px;display:grid;gap:12px}
+#fin p{margin:0;font-size:1.3rem;font-weight:700;text-align:center}
+.btn:disabled{opacity:.6;cursor:wait}
+#conf{border:2px solid var(--acc);border-radius:10px;padding:14px;display:grid;gap:12px}
+#conf p{margin:0;font-size:1.2rem;font-weight:600;text-align:center}
+#res{display:none;margin:0 0 16px;padding:14px;text-align:center;font-weight:700;font-size:1.5rem;border:3px solid;border-radius:10px}
+#res.ok{display:block;color:var(--ok);border-color:var(--ok);background:rgba(20,150,80,.12)}
+#res.att{display:block;color:var(--ink);border-color:var(--acc);background:var(--band)}
+#res.ko{display:block;color:var(--ko);border-color:var(--ko);background:rgba(200,30,30,.12);animation:clignote .7s 6}
+#res .titre{display:block;font-size:2.1rem;text-transform:uppercase;letter-spacing:.5px}
+@keyframes clignote{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){#res.ko{animation:none}}
+.retour{text-align:center;margin-top:16px}
+@media (max-width:520px){.duo{grid-template-columns:1fr}#res .titre{font-size:1.6rem}#res{font-size:1.25rem}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 id="t">Saisir un résultat</h1>
+<p class="sub" id="st"></p>
+</header>
+<div id="res" role="alert"></div>
+<form id="f" autocomplete="off">
+<label>Date de la partie<input type="date" id="date" required></label>
+<div class="duo">
+<label>Joueur 1<select id="j1" required></select></label>
+<label>Résultat du joueur 1<select id="s1" required></select></label>
+<label>Joueur 2<select id="j2" required></select></label>
+<label>Résultat du joueur 2<select id="s2" required></select></label>
+</div>
+<label>NIP<input type="password" id="nip" autocomplete="off" required></label>
+<label>Vos initiales<input type="text" id="ini" minlength="2" maxlength="10" required></label>
+<button type="submit" class="btn" id="go">Vérifier</button>
+</form>
+<div id="conf" hidden>
+<p id="resume"></p>
+<button class="btn" id="oui">Envoyer</button>
+<button class="btn sec" id="non">Corriger</button>
+</div>
+<div id="fin" hidden>
+<p>Voulez-vous saisir une autre partie ?</p>
+<button type="button" class="btn" id="autre">Oui, saisir une autre partie</button>
+<a class="btn sec" href="index.html#resultats">Non, voir les résultats par participant</a>
+</div>
+<p class="retour" id="retour"><a href="index.html#resultats" class="lien">Voir les résultats par participant</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const URL_SCRIPT=(window.CONFIG||{}).URL_SCRIPT||'';
+let donnees=null;
+function msg(t,c,d){
+  const r=$('#res');r.className='';r.textContent='';
+  if(!t)return;
+  const s=document.createElement('span');s.className='titre';s.textContent=t;r.appendChild(s);
+  if(d)r.appendChild(document.createTextNode(d));
+  void r.offsetWidth;r.className=c;
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function remplir(sel,liste,vide){
+  sel.innerHTML='<option value="" disabled selected>'+vide+'</option>'+liste.map(x=>`<option>${x}</option>`).join('');
+}
+async function init(){
+  const jour=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  $('#date').value=jour;
+  if(URL_SCRIPT.indexOf('http')!==0){msg('Configuration manquante','ko','L’adresse du script n’est pas configurée (fichier config.js).');return;}
+  try{
+    const rep=await fetch(URL_SCRIPT+(URL_SCRIPT.indexOf('?')>=0?'&':'?')+'t='+Date.now());
+    donnees=await rep.json();
+    if(donnees.erreur)throw new Error(donnees.erreur);
+    $('#st').textContent=donnees.titre+' – '+donnees.sousTitre;
+    const noms=donnees.joueurs.slice().sort((a,b)=>a.localeCompare(b,'fr'));
+    remplir($('#j1'),noms,'Choisir…');remplir($('#j2'),noms,'Choisir…');
+    const pts=[];for(let i=0;i<=donnees.max;i++)pts.push(i);
+    remplir($('#s1'),pts,'Pointage');remplir($('#s2'),pts,'Pointage');
+  }catch(e){msg('Chargement impossible','ko','La liste des joueurs n’a pas pu être chargée. Rechargez la page.');}
+}
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();msg('');
+  const j1=$('#j1').value,j2=$('#j2').value,s1=$('#s1').value,s2=$('#s2').value;
+  if(j1===j2){msg('Joueurs identiques','ko','Les deux joueurs doivent être différents.');return;}
+  if(s1===s2){msg('Pointages égaux','ko','Les deux pointages ne peuvent pas être égaux.');return;}
+  if(Math.max(Number(s1),Number(s2))!==donnees.max){msg('Pointage incorrect','ko','Un des deux joueurs doit avoir '+donnees.max+' points.');return;}
+  if($('#ini').value.replace(/^[=+\-@\s]+/,'').trim().length<2){msg('Initiales manquantes','ko','Inscrivez vos initiales (au moins 2 caractères).');return;}
+  const [a,m,j]=$('#date').value.split('-').map(Number);
+  const quand=new Date(a,m-1,j).toLocaleDateString('fr-CA',{dateStyle:'long'});
+  $('#resume').textContent=j1+' '+s1+'  –  '+s2+' '+j2+' ('+quand+')';
+  $('#conf').hidden=false;$('#f').hidden=true;
+});
+$('#autre').onclick=()=>{$('#fin').hidden=true;$('#retour').hidden=false;$('#f').hidden=false;msg('');$('#s1').focus();};
+$('#non').onclick=()=>{$('#conf').hidden=true;$('#f').hidden=false;};
+$('#oui').onclick=async()=>{
+  const bt=$('#oui');bt.disabled=true;
+  const d={nip:$('#nip').value,j1:$('#j1').value,j2:$('#j2').value,s1:Number($('#s1').value),s2:Number($('#s2').value),date:$('#date').value,initiales:$('#ini').value};
+  $('#conf').hidden=true;
+  msg('Envoi en cours…','att','Patientez quelques secondes.');
+  const ctl=new AbortController();
+  const tmr=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const rep=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),signal:ctl.signal});
+    const r=await rep.json();
+    $('#f').hidden=false;
+    if(r.ok){
+      msg('Partie enregistrée. Merci !','ok');
+      $('#s1').selectedIndex=0;$('#s2').selectedIndex=0;
+      $('#f').hidden=true;$('#fin').hidden=false;$('#retour').hidden=true;
+    }else if(/NIP invalide/i.test(r.message||'')){
+      msg('Mauvais NIP','ko','La partie n’a pas été enregistrée. Vérifiez votre NIP.');
+      $('#nip').focus();$('#nip').select();
+    }else{msg('Partie refusée','ko',r.message||'La partie n’a pas été enregistrée.');}
+  }catch(err){
+    console.error(err);
+    $('#f').hidden=false;
+    msg('Aucune réponse reçue','ko','La partie est peut-être enregistrée : vérifiez les résultats avant de renvoyer. (Détail : '+(err&&err.name?err.name:'erreur')+')');
+  }finally{clearTimeout(tmr);bt.disabled=false;}
+};
+init();
+</script>
+</body>
+</html>
