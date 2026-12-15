@@ -110,6 +110,26 @@ async function init(){
     remplir($('#s1'),pts,'Pointage');remplir($('#s2'),pts,'Pointage');
   }catch(e){msg('Chargement impossible','ko','La liste des joueurs n’a pas pu être chargée. Rechargez la page.');}
 }
+const pareilles=(liste,d)=>(liste||[]).filter(g=>g.j1===d.j1&&g.j2===d.j2&&g.s1===d.s1&&g.s2===d.s2&&g.date===d.date).length;
+// Réponse perdue : on relit les données pour voir si la partie a été inscrite
+async function estInscrite(d){
+  const avant=pareilles(donnees.parties,d);
+  for(let essai=0;essai<3;essai++){
+    await new Promise(f=>setTimeout(f,2000));
+    try{
+      const rep=await fetch(URL_SCRIPT+(URL_SCRIPT.indexOf('?')>=0?'&':'?')+'t='+Date.now());
+      const lu=await rep.json();
+      if(pareilles(lu.parties,d)>avant)return true;
+    }catch(e){}
+  }
+  return false;
+}
+function reussi(d){
+  (donnees.parties=donnees.parties||[]).push(d);
+  msg('Partie enregistrée. Merci !','ok');
+  $('#s1').selectedIndex=0;$('#s2').selectedIndex=0;
+  $('#f').hidden=true;$('#fin').hidden=false;$('#retour').hidden=true;
+}
 $('#f').addEventListener('submit',e=>{
   e.preventDefault();msg('');
   const j1=$('#j1').value,j2=$('#j2').value,s1=$('#s1').value,s2=$('#s2').value;
@@ -136,15 +156,15 @@ $('#oui').onclick=async()=>{
     const r=await rep.json();
     $('#f').hidden=false;
     if(r.ok){
-      msg('Partie enregistrée. Merci !','ok');
-      $('#s1').selectedIndex=0;$('#s2').selectedIndex=0;
-      $('#f').hidden=true;$('#fin').hidden=false;$('#retour').hidden=true;
+      reussi(d);
     }else if(/NIP invalide/i.test(r.message||'')){
       msg('Mauvais NIP','ko','La partie n’a pas été enregistrée. Vérifiez votre NIP.');
       $('#nip').focus();$('#nip').select();
     }else{msg('Partie refusée','ko',r.message||'La partie n’a pas été enregistrée.');}
   }catch(err){
     console.error(err);
+    msg('Vérification en cours…','att','Ne renvoyez pas la partie.');
+    if(await estInscrite(d)){reussi(d);return;}
     $('#f').hidden=false;
     msg('Aucune réponse reçue','ko','La partie est peut-être enregistrée : vérifiez les résultats avant de renvoyer. (Détail : '+(err&&err.name?err.name:'erreur')+')');
   }finally{clearTimeout(tmr);bt.disabled=false;}
