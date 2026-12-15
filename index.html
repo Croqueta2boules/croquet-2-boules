@@ -72,7 +72,7 @@ a.imp{text-decoration:none}
 <div class="bar">
 <a class="saisie" href="saisie.html">Saisir un résultat</a>
 <a class="imp" href="guide.pdf" target="_blank" rel="noopener">Guide du joueur</a>
-<div class="nav" role="group" aria-label="Choix de l’affichage">
+<div class="nav" hidden role="group" aria-label="Choix de l’affichage">
 <button id="b-resultats" aria-pressed="false">Résultats par participant</button>
 <button id="b-classement" aria-pressed="true">Classement</button>
 </div>
@@ -80,7 +80,7 @@ a.imp{text-decoration:none}
 </div>
 </header>
 <p id="msg" hidden></p>
-<section id="v-classement">
+<section id="v-classement" hidden>
 <h2>Classement des participants</h2>
 <div class="wrap"><table id="cl"><thead><tr><th class="pos">Position</th><th class="nm">Équipes</th><th>PJ</th><th>VIC</th><th>PP</th><th>PC</th></tr></thead><tbody></tbody></table></div>
 </section>
@@ -125,7 +125,7 @@ function afficher(d){
   const nj=d.joueurs.length;
   const avec=d.afficherClassement!==false;
   $('.nav').hidden=!avec;
-  if(!avec)show('resultats');
+  show(!avec||location.hash==='#resultats'?'resultats':'classement');
   document.documentElement.style.setProperty('--fp',nj<=12?'11px':nj<=18?'9.5px':'8px');
   $('#t').textContent=d.titre;$('#st').textContent=d.sousTitre;document.title=d.titre;
   $('#cl tbody').innerHTML=!avec?'':r.ordre.map((i,k)=>{const s=r.st[i];return`<tr><td>${k+1}</td><td class="nm">${esc(d.joueurs[i])}</td><td>${s.pj}</td><td>${s.vic}</td><td>${s.pp}</td><td>${s.pc}</td></tr>`;}).join('');
@@ -167,7 +167,6 @@ $('#imp').onclick=()=>{
   window.addEventListener('afterprint',fin);
   window.print();
 };
-show(location.hash==='#resultats'?'resultats':'classement');
 charger();
 </script>
 </body>
